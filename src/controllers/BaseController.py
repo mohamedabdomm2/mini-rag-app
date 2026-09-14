@@ -1,5 +1,8 @@
 from helpers.config import get_settings, Settings
 import os
+import random
+import string
+
 class BaseController:
 
     def __init__(self):
@@ -9,3 +12,8 @@ class BaseController:
             self.base_dir,
             "assets/files"
         )
+
+    def generate_random_string(self, length=12):
+        """Generate a random string of fixed length."""
+        letters = string.ascii_letters + string.digits
+        return ''.join(random.choice(letters) for i in range(length))
