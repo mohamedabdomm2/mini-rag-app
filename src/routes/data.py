@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, Depends, UploadFile, status
+from fastapi import FastAPI, APIRouter, Depends, UploadFile, status, Request
 from fastapi.responses import JSONResponse
 import os
 import aiofiles
@@ -7,6 +7,7 @@ from controllers import DataController, ProjectController, ProcessController
 from models import ResponseSignal
 import logging
 from .schemas.data import ProcessRequest
+from models.ProjectModel import ProjectModel
 
 logger = logging.getLogger('uvicorn.error')
 
@@ -15,9 +16,14 @@ data_router = APIRouter(
     tags=["data_tag"]
     )
 @data_router.post("/upload/{project_id}")
-async def upload_data(project_id: str, file: UploadFile,
+async def upload_data(request: Request, project_id: str, file: UploadFile,
                        app_settings: Settings = Depends(get_settings)):
-    
+
+
+    project_model = ProjectModel(dbclient=request.app.db_client)
+
+    project = await project_model.get_project_or_create_one(project_id=project_id)
+
     # validate the uploaded file
     data_controller = DataController()
     is_valid, message = data_controller.validate_uploaded_file(file)
@@ -50,7 +56,8 @@ async def upload_data(project_id: str, file: UploadFile,
     return JSONResponse(
     content={
         "signal": ResponseSignal.FILE_UPLOAD_SUCCESS.value,
-        "file_id": file_id
+        "file_id": file_id,
+        "project_id": str(project.id)
     }
 )
 
@@ -61,7 +68,6 @@ async def process_endpoint(project_id: str, process_request: ProcessRequest):
     file_id = process_request.file_id
     chunk_size = process_request.chunk_size
     overlap_size = process_request.overlap_size
-
     process_controller = ProcessController(project_id=project_id)
 
     file_content = process_controller.get_file_content(file_id=file_id)
