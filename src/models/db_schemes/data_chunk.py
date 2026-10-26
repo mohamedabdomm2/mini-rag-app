@@ -14,3 +14,13 @@ class DataChunk(BaseModel):
 # pydantic can't understand ObjectID, the class makes pydantic ignore it
     class Config:
         arbitrary_types_allowed = True
+
+    @classmethod
+    def get_indexes(cls):
+        return [
+            {
+                "key": [("chunk_project_id", 1)],
+                "name": "chunk_project_id_index_1",
+                "unique": False
+            }
+        ]

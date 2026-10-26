@@ -9,3 +9,8 @@ This an implementation of rag model for question answering.
 ### install requirments.txt
 
 ### setup the environment variables (use .env example)
+
+
+# Run Docker Compose Service
+
+- update .env file with ur credintials

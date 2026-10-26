@@ -18,6 +18,16 @@ class Project(BaseModel):
     # pydantic can't understand ObjectId, the class makes pydantic ignore it
     class Config:
         arbitrary_types_allowed = True
+
+    @classmethod
+    def get_indexes(cls):
+        return [
+            {
+                "key": [("project_id", 1)],
+                "name": "project_id_index_1",
+                "unique": True
+            }
+        ]
         
         
 
