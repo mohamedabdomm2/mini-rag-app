@@ -8,3 +8,5 @@ langchain
 langchain_community
 PyMuPDF
 motor
+openai
+cohere
